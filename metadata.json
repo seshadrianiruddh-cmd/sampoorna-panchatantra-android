@@ -1,0 +1,6 @@
+{
+  "name": "सम्पूर्ण पंचतंत्र",
+  "description": "पं. विष्णु शर्मा की 67 अमर संस्कृत नीतिकथाओं का पूर्ण ऑफ़लाइन हिंदी ई-बुक ऐप — 5 तंत्र, खोज, बुकमार्क, रीडर थीम और ऑडियो पाठ के साथ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

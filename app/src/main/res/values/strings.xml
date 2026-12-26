@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">पंचतंत्र</string>
+    <string name="book_title_full">सम्पूर्ण पंचतंत्र</string>
+    <string name="book_subtitle">पं. विष्णु शर्मा की अमर संस्कृत नीतिकथाएँ</string>
+    <string name="book_author">पंडित विष्णु शर्मा</string>
+    <string name="book_edition">हिंदी ई-बुक संस्करण | 2026</string>
+    <string name="nav_home">मुख्य</string>
+    <string name="nav_chapters">अध्याय</string>
+    <string name="nav_offline">संग्रह</string>
+    <string name="nav_book">पुस्तक</string>
+    <string name="cover_front_desc">सम्पूर्ण पंचतंत्र मुख्य पृष्ठ</string>
+    <string name="cover_back_desc">सम्पूर्ण पंचतंत्र अंतिम पृष्ठ</string>
+</resources>
