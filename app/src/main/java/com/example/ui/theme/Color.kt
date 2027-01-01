@@ -2,72 +2,75 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Warm Illuminated Indian Manuscript Palette (inspired by the Panchatantra covers)
-val ParchmentLight = Color(0xFFFAF3E3)
-val ParchmentSurface = Color(0xFFF3E8D0)
-val ParchmentSurfaceHigh = Color(0xFFEDE0C4)
-val ParchmentCard = Color(0xFFFFFBF2)
+// Joyful Children's Picture-Book Palette (Bright, Warm, Friendly for 6-Year-Olds)
+val SkyCreamBg = Color(0xFFFFF8EA)
+val HoneySurface = Color(0xFFFFF1D6)
+val ButterSurfaceHigh = Color(0xFFFFE7B8)
+val PurePaperCard = Color(0xFFFFFFFF)
 
-val SiennaPrimary = Color(0xFF8C3B1A)
-val SiennaContainer = Color(0xFFF7DCCB)
-val OnSiennaContainer = Color(0xFF471804)
+val MangoPrimary = Color(0xFFEF6C00)       // Cheerful Mango Orange
+val MangoContainer = Color(0xFFFFE2C2)
+val OnMangoContainer = Color(0xFF5D2700)
 
-val PeacockTeal = Color(0xFF1F5F5B)
-val PeacockContainer = Color(0xFFCDE7E4)
-val OnPeacockContainer = Color(0xFF0A3230)
+val ParrotGreen = Color(0xFF1E9B63)        // Happy Jungle Leaf Green
+val ParrotContainer = Color(0xFFD1F3E2)
+val OnParrotContainer = Color(0xFF0A472C)
 
-val AntiqueGold = Color(0xFFB87F1E)
-val AntiqueGoldSoft = Color(0xFFF5E6C4)
-val OnAntiqueGoldContainer = Color(0xFF3E2802)
+val SunshineGold = Color(0xFFE6A100)       // Reward Star Gold
+val SunshineSoft = Color(0xFFFFF2B8)
+val OnSunshineContainer = Color(0xFF553A00)
 
-val DeepEspresso = Color(0xFF2B1A12)
-val MutedUmber = Color(0xFF6B5346)
-val HairlineWarm = Color(0xFFDCCCB1)
+val SkyBlueAccent = Color(0xFF2383D0)      // Sparkling Pond Blue
+val BerryPlumAccent = Color(0xFF8B43A8)    // Jamun Berry Plum
 
-// Dark Theme Palette (Warm Lamp-lit Night Reading)
-val NightBackground = Color(0xFF17120E)
-val NightSurface = Color(0xFF211A14)
-val NightSurfaceHigh = Color(0xFF2C231B)
-val NightCard = Color(0xFF261E17)
-val NightPrimary = Color(0xFFE9A173)
-val NightPrimaryContainer = Color(0xFF5D2A10)
-val NightSecondary = Color(0xFF7AC2BC)
-val NightSecondaryContainer = Color(0xFF143E3B)
-val NightGold = Color(0xFFE4B963)
-val NightGoldContainer = Color(0xFF4A3611)
-val NightInk = Color(0xFFF2E6D6)
-val NightMuted = Color(0xFFB9A692)
-val NightOutline = Color(0xFF43362B)
+val ChocoInk = Color(0xFF3A2316)           // Warm readable chocolate text
+val CocoaMuted = Color(0xFF725646)
+val WarmBorder = Color(0xFFF0D9B5)
+
+// Cozy Bedtime Dark Theme (for evening story time)
+val NightBackground = Color(0xFF1A1728)
+val NightSurface = Color(0xFF25213A)
+val NightSurfaceHigh = Color(0xFF312C4A)
+val NightCard = Color(0xFF2A2640)
+val NightPrimary = Color(0xFFFFB26B)
+val NightPrimaryContainer = Color(0xFF5B3312)
+val NightSecondary = Color(0xFF77DCAA)
+val NightSecondaryContainer = Color(0xFF14442E)
+val NightGold = Color(0xFFFFD966)
+val NightGoldContainer = Color(0xFF4F3E0A)
+val NightInk = Color(0xFFF9F1E4)
+val NightMuted = Color(0xFFC1B6D0)
+val NightOutline = Color(0xFF463F64)
 
 // Dedicated Reader Paper Themes
-val ReaderPaperBg = Color(0xFFFCF7EC)
-val ReaderPaperInk = Color(0xFF261810)
-val ReaderPaperMuted = Color(0xFF6B5446)
-val ReaderPaperMoralBg = Color(0xFFF3E7CE)
+val ReaderPaperBg = Color(0xFFFFFBF2)
+val ReaderPaperInk = Color(0xFF2F1D12)
+val ReaderPaperMuted = Color(0xFF785C4A)
+val ReaderPaperMoralBg = Color(0xFFFFF0BD)
 
-val ReaderSepiaBg = Color(0xFFEDE0C8)
-val ReaderSepiaInk = Color(0xFF322114)
-val ReaderSepiaMuted = Color(0xFF6F5642)
-val ReaderSepiaMoralBg = Color(0xFFE2D0AF)
+val ReaderSepiaBg = Color(0xFFF5E6CB)
+val ReaderSepiaInk = Color(0xFF3A2516)
+val ReaderSepiaMuted = Color(0xFF775941)
+val ReaderSepiaMoralBg = Color(0xFFEDD6AC)
 
-val ReaderNightBg = Color(0xFF191411)
-val ReaderNightInk = Color(0xFFE9DCCA)
-val ReaderNightMuted = Color(0xFFAC9A87)
-val ReaderNightMoralBg = Color(0xFF261F19)
+val ReaderNightBg = Color(0xFF1D192B)
+val ReaderNightInk = Color(0xFFF5ECD9)
+val ReaderNightMuted = Color(0xFFB5A9C8)
+val ReaderNightMoralBg = Color(0xFF2E2744)
 
-// Distinct Accent Colors for the 5 Tantras
+// Bright Storybook Accent Colors for the 5 Tantras
 val TantraColors = listOf(
-    Color(0xFFA04020), // 1. मित्रभेद - Terracotta
-    Color(0xFF246A5E), // 2. मित्रलाभ - Forest Peacock
-    Color(0xFF3F517D), // 3. काकोलुकीयम् - Royal Indigo
-    Color(0xFF8C5A18), // 4. लब्धप्रणाश - Ochre Amber
-    Color(0xFF6E3554), // 5. अपरीक्षितकारकम् - Plum Maroon
+    Color(0xFFEF6C00), // 1. मित्रभेद - Mango Lion Orange
+    Color(0xFF1E9B63), // 2. मित्रलाभ - Pond Leaf Green
+    Color(0xFF2B7AC2), // 3. काकोलुकीयम् - Starry Sky Blue
+    Color(0xFF00897B), // 4. लब्धप्रणाश - River Teal
+    Color(0xFF9C3D86), // 5. अपरीक्षितकारकम् - Lotus Berry Pink
 )
 
 val TantraBgTints = listOf(
-    Color(0xFFF8E5DA),
-    Color(0xFFDCEEEB),
-    Color(0xFFE0E5F1),
-    Color(0xFFF6EBD5),
-    Color(0xFFF1DFEA),
+    Color(0xFFFFE9D1),
+    Color(0xFFD9F5E7),
+    Color(0xFFDCECFB),
+    Color(0xFFD4F2EE),
+    Color(0xFFF7E0F1),
 )

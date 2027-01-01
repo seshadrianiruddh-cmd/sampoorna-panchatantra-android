@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,11 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -47,7 +44,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,7 +54,11 @@ import com.example.data.TantraInfo
 import com.example.ui.MainUiState
 import com.example.ui.components.OrnamentalDivider
 import com.example.ui.components.StoryListCard
+import com.example.ui.components.StorybookArt
 import com.example.ui.components.tantraAccent
+import com.example.ui.components.tantraEmoji
+import com.example.ui.components.tantraFriendlyName
+import com.example.ui.components.tantraIllustrationRes
 
 @Composable
 fun HomeScreen(
@@ -83,7 +83,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Ornate Hero Header with User's Front Cover
+        // Sunny Kids Storybook Hero Banner
         item {
             Box(
                 modifier = Modifier
@@ -91,8 +91,8 @@ fun HomeScreen(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFF34160E),
-                                Color(0xFF532314),
+                                Color(0xFFFFA726),
+                                Color(0xFFFFCE6B),
                                 MaterialTheme.colorScheme.background
                             ),
                             startY = 0f,
@@ -102,94 +102,156 @@ fun HomeScreen(
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .widthIn(max = 680.dp)
                         .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Front Cover Thumbnail with soft manuscript elevation
-                    Image(
-                        painter = painterResource(id = R.drawable.cover_front),
-                        contentDescription = stringResource(R.string.cover_front_desc),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .width(126.dp)
-                            .aspectRatio(0.72f)
-                            .shadow(14.dp, RoundedCornerShape(14.dp))
-                            .clip(RoundedCornerShape(14.dp))
-                            .border(1.5.dp, Color(0xFFE4B963), RoundedCornerShape(14.dp))
-                            .clickable {
-                                val target = state.lastReadStory?.id ?: state.allStories.firstOrNull()?.id
-                                if (target != null) onOpenStory(target)
-                            }
-                            .testTag("home_cover_image")
-                    )
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    // Friendly greeting bar + golden star counter pill
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color(0x33E4B963))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "ऑफ़लाइन हिंदी ई-बुक",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color(0xFFF6D993)
+                                text = "नमस्ते नन्हे दोस्त! 👋",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF4A2500)
+                            )
+                            Text(
+                                text = "आज कौन-सी कहानी सुननी है?",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF6B3A00)
                             )
                         }
 
-                        Text(
-                            text = bookInfo?.title ?: stringResource(R.string.book_title_full),
-                            style = MaterialTheme.typography.displayMedium,
-                            color = Color(0xFFFFF6E8)
-                        )
-
-                        Text(
-                            text = bookInfo?.subtitle ?: stringResource(R.string.book_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFE9D2B8),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Button(
-                            onClick = {
-                                val target = state.lastReadStory?.id ?: state.allStories.firstOrNull()?.id
-                                if (target != null) onOpenStory(target)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFE0A43E),
-                                contentColor = Color(0xFF2B1406)
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                            modifier = Modifier.testTag("home_start_reading_button")
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFFFFF8D6),
+                            shadowElevation = 2.dp,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable(onClick = onOpenOfflineLibrary)
+                                .border(2.dp, Color(0xFFFFC107), CircleShape)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Star,
+                                    contentDescription = "कमाए हुए सितारे",
+                                    tint = Color(0xFFF5A300),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "$readCount स्टार्स",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color(0xFF5D3A00)
+                                )
+                            }
+                        }
+                    }
+
+                    // Illustrated Main Book Hero Card
+                    Surface(
+                        shape = RoundedCornerShape(28.dp),
+                        color = Color(0xFFFFFDF7),
+                        shadowElevation = 6.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(2.5.dp, Color(0xFFFFD57A), RoundedCornerShape(28.dp))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            StorybookArt(
+                                drawableRes = R.drawable.cover_front,
+                                contentDescription = stringResource(R.string.cover_front_desc),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .width(114.dp)
+                                    .aspectRatio(0.73f)
+                                    .shadow(8.dp, RoundedCornerShape(18.dp))
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .border(2.dp, Color(0xFFFFB74D), RoundedCornerShape(18.dp))
+                                    .clickable {
+                                        val target = state.lastReadStory?.id ?: state.allStories.firstOrNull()?.id
+                                        if (target != null) onOpenStory(target)
+                                    }
+                                    .testTag("home_cover_image")
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (state.lastReadStory != null) "पढ़ना जारी रखें" else "पढ़ना शुरू करें",
-                                style = MaterialTheme.typography.labelLarge
-                            )
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFE3F7EC))
+                                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "✨ 67 मज़ेदार कहानियाँ",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFF14784B)
+                                    )
+                                }
+
+                                Text(
+                                    text = bookInfo?.title ?: stringResource(R.string.book_title_full),
+                                    style = MaterialTheme.typography.displayMedium,
+                                    color = Color(0xFF42210B)
+                                )
+
+                                Text(
+                                    text = "बिना इंटरनेट के पढ़ो और सुनो!",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF7B563D)
+                                )
+
+                                Spacer(modifier = Modifier.height(4.dp))
+
+                                Button(
+                                    onClick = {
+                                        val target = state.lastReadStory?.id ?: state.allStories.firstOrNull()?.id
+                                        if (target != null) onOpenStory(target)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = Color.White
+                                    ),
+                                    shape = RoundedCornerShape(16.dp),
+                                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                                    modifier = Modifier.testTag("home_start_reading_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = if (state.lastReadStory != null) "फिर से पढ़ो!" else "चलो पढ़ें!",
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Quick Book Stats Bar
+        // Cute Kid-Friendly Progress Pills
         item {
             Row(
                 modifier = Modifier
@@ -198,35 +260,41 @@ fun HomeScreen(
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                StatPill(
-                    label = "कहानियाँ",
+                KidBadgePill(
+                    emoji = "📚",
                     value = "${state.allStories.size}",
-                    accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenChapters
+                    label = "कहानियाँ",
+                    bgColor = Color(0xFFFFE7D1),
+                    textColor = Color(0xFFB34700),
+                    onClick = onOpenChapters,
+                    modifier = Modifier.weight(1f)
                 )
-                StatPill(
-                    label = "ऑफ़लाइन",
+                KidBadgePill(
+                    emoji = "🎒",
                     value = "$offlineCount/$totalCount",
-                    accent = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenOfflineLibrary
+                    label = "बस्ते में",
+                    bgColor = Color(0xFFD7F4E6),
+                    textColor = Color(0xFF0E6E43),
+                    onClick = onOpenOfflineLibrary,
+                    modifier = Modifier.weight(1f)
                 )
-                StatPill(
-                    label = "पढ़ी गईं",
+                KidBadgePill(
+                    emoji = "⭐",
                     value = "$readCount",
-                    accent = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenOfflineLibrary
+                    label = "पढ़ी गईं",
+                    bgColor = Color(0xFFFFF3BD),
+                    textColor = Color(0xFF8A6200),
+                    onClick = onOpenOfflineLibrary,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        // Continue Reading Card (when user has opened a story)
+        // Continue Reading Illustrated Card
         state.lastReadStory?.let { recent ->
             item {
-                Spacer(modifier = Modifier.height(16.dp))
-                ContinueReadingCard(
+                Spacer(modifier = Modifier.height(18.dp))
+                KidsContinueCard(
                     story = recent,
                     onClick = { onOpenStory(recent.id) },
                     modifier = Modifier
@@ -236,78 +304,7 @@ fun HomeScreen(
             }
         }
 
-        // Moral of the Day Card
-        state.moralOfDayStory?.let { daily ->
-            item {
-                Spacer(modifier = Modifier.height(18.dp))
-                Surface(
-                    modifier = Modifier
-                        .widthIn(max = 680.dp)
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable { onOpenStory(daily.id) }
-                        .testTag("moral_of_day_card"),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
-                            .padding(16.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Lightbulb,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = "आज की सीख",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                            Text(
-                                text = "कहानी ${daily.code}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "“${daily.moral}”",
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = daily.title,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "कहानी पढ़ें",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Five Tantras Section
+        // Five Illustrated Jungle Worlds (Tantras)
         item {
             Spacer(modifier = Modifier.height(22.dp))
             Row(
@@ -319,7 +316,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "पंचतंत्र के पाँच तंत्र",
+                    text = "🌈 कहानियों की 5 दुनिया",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -327,23 +324,23 @@ fun HomeScreen(
                     onClick = onOpenChapters,
                     modifier = Modifier.testTag("home_view_all_chapters")
                 ) {
-                    Text("सभी देखें")
+                    Text("सब देखो", style = MaterialTheme.typography.labelLarge)
                 }
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
         }
 
         item {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 items(bookInfo?.tantras ?: emptyList(), key = { it.number }) { tantra ->
                     val storiesInTantra = state.allStories.filter { it.tantraNumber == tantra.number }
                     val done = storiesInTantra.count { it.isRead }
                     val saved = storiesInTantra.count { it.isSavedOffline }
-                    TantraCarouselCard(
+                    IllustratedTantraCard(
                         tantra = tantra,
                         readCount = done,
                         offlineCount = saved,
@@ -353,13 +350,72 @@ fun HomeScreen(
             }
         }
 
-        // Featured / First Stories
+        // Moral of the Day Golden Star Card
+        state.moralOfDayStory?.let { daily ->
+            item {
+                Spacer(modifier = Modifier.height(22.dp))
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = 680.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .clip(RoundedCornerShape(26.dp))
+                        .clickable { onOpenStory(daily.id) }
+                        .testTag("moral_of_day_card"),
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    shadowElevation = 2.dp
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .border(
+                                2.dp,
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f),
+                                RoundedCornerShape(26.dp)
+                            )
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        StorybookArt(
+                            drawableRes = tantraIllustrationRes(daily.tantraNumber),
+                            contentDescription = daily.title,
+                            modifier = Modifier
+                                .size(74.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .border(2.dp, Color.White, RoundedCornerShape(20.dp))
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "💡 आज की अच्छी बात",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "“${daily.moral}”",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "पढ़ें: ${daily.title} →",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Featured Kids Favorite Stories
         item {
             Spacer(modifier = Modifier.height(22.dp))
             OrnamentalDivider(
                 modifier = Modifier
                     .widthIn(max = 680.dp)
-                    .padding(horizontal = 28.dp)
+                    .padding(horizontal = 32.dp)
             )
             Spacer(modifier = Modifier.height(10.dp))
             Row(
@@ -367,30 +423,18 @@ fun HomeScreen(
                     .widthIn(max = 680.dp)
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "लोकप्रिय नीतिकथाएँ",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
+                Text(
+                    text = "⭐ बच्चों की मनपसंद कहानियाँ",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
             }
             Spacer(modifier = Modifier.height(10.dp))
         }
 
-        val featuredCodes = listOf("1.1", "1.9", "1.14", "2.2", "3.12", "4.1", "5.2")
+        val featuredCodes = listOf("1.9", "1.14", "2.2", "4.1", "3.12", "5.2", "1.2")
         val featuredStories = featuredCodes.mapNotNull { code ->
             state.allStories.firstOrNull { it.code == code }
         }.ifEmpty { state.allStories.take(5) }
@@ -403,50 +447,53 @@ fun HomeScreen(
                 onToggleOffline = { onToggleOffline(story) },
                 modifier = Modifier
                     .widthIn(max = 680.dp)
-                    .padding(horizontal = 20.dp, vertical = 5.dp)
+                    .padding(horizontal = 20.dp, vertical = 6.dp)
             )
         }
     }
 }
 
 @Composable
-private fun StatPill(
-    label: String,
+private fun KidBadgePill(
+    emoji: String,
     value: String,
-    accent: Color,
+    label: String,
+    bgColor: Color,
+    textColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 1.dp
+        shape = RoundedCornerShape(22.dp),
+        color = bgColor,
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                .padding(vertical = 12.dp, horizontal = 8.dp),
+                .border(1.5.dp, textColor.copy(alpha = 0.16f), RoundedCornerShape(22.dp))
+                .padding(vertical = 12.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Text(text = emoji, style = MaterialTheme.typography.titleMedium)
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = accent
+                color = textColor
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = textColor.copy(alpha = 0.85f)
             )
         }
     }
 }
 
 @Composable
-private fun ContinueReadingCard(
+private fun KidsContinueCard(
     story: StoryEntity,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -455,36 +502,33 @@ private fun ContinueReadingCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
             .testTag("continue_reading_card"),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.primaryContainer
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shadowElevation = 2.dp
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .border(2.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(24.dp))
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
+            StorybookArt(
+                drawableRes = tantraIllustrationRes(story.tantraNumber),
+                contentDescription = story.title,
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .border(2.dp, Color.White, RoundedCornerShape(18.dp))
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "पढ़ना जारी रखें • कहानी ${story.code}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    text = "📖 यहीं से आगे पढ़ो!",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
                     text = story.title,
@@ -495,26 +539,34 @@ private fun ContinueReadingCard(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 LinearProgressIndicator(
-                    progress = { story.readProgress.coerceIn(0.04f, 1f) },
+                    progress = { story.readProgress.coerceIn(0.06f, 1f) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
+                        .height(8.dp)
                         .clip(CircleShape),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f)
+                    color = accent,
+                    trackColor = Color.White.copy(alpha = 0.65f)
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = "खोलें",
-                tint = MaterialTheme.colorScheme.primary
-            )
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(accent),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "आगे पढ़ो",
+                    tint = Color.White
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun TantraCarouselCard(
+private fun IllustratedTantraCard(
     tantra: TantraInfo,
     readCount: Int,
     offlineCount: Int,
@@ -525,93 +577,98 @@ private fun TantraCarouselCard(
 
     Surface(
         modifier = Modifier
-            .width(206.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .width(214.dp)
+            .clip(RoundedCornerShape(26.dp))
             .clickable(onClick = onClick)
             .testTag("tantra_card_${tantra.number}"),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(26.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 1.dp
+        shadowElevation = 4.dp
     ) {
         Column(
             modifier = Modifier
-                .border(1.dp, accent.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
-                .padding(14.dp)
+                .border(2.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(26.dp))
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            // Full-width adorable watercolor illustration at top of card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(4f / 3f)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
             ) {
+                StorybookArt(
+                    drawableRes = tantraIllustrationRes(tantra.number),
+                    contentDescription = tantra.title,
+                    modifier = Modifier.fillMaxSize()
+                )
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .align(Alignment.TopStart)
+                        .padding(8.dp)
                         .clip(CircleShape)
-                        .background(accent),
-                    contentAlignment = Alignment.Center
+                        .background(accent)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "${tantra.number}",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        text = "${tantraEmoji(tantra.number)} भाग ${tantra.number}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color.White
                     )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    if (offlineCount == total) {
+                if (offlineCount == total) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.92f)),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.CloudDone,
-                            contentDescription = "पूर्ण ऑफ़लाइन",
+                            contentDescription = "बस्ते में सेव है",
                             tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
-                    Text(
-                        text = "${tantra.storyCount} कथाएँ",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = accent
-                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = tantraFriendlyName(tantra.number),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = accent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${tantra.title.substringBefore(" /")} • ${tantra.storyCount} कहानियाँ",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
-            Text(
-                text = tantra.title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = tantra.subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.height(36.dp)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LinearProgressIndicator(
-                progress = { (readCount.toFloat() / total.toFloat()).coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(CircleShape),
-                color = accent,
-                trackColor = accent.copy(alpha = 0.14f)
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "$readCount/$total पढ़ी • $offlineCount ऑफ़लाइन",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                LinearProgressIndicator(
+                    progress = { (readCount.toFloat() / total.toFloat()).coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(7.dp)
+                        .clip(CircleShape),
+                    color = accent,
+                    trackColor = accent.copy(alpha = 0.16f)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "⭐ $readCount/$total स्टार्स",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

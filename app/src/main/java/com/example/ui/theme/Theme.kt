@@ -10,71 +10,71 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val LightManuscriptScheme = lightColorScheme(
-    primary = SiennaPrimary,
-    onPrimary = Color(0xFFFFFAF4),
-    primaryContainer = SiennaContainer,
-    onPrimaryContainer = OnSiennaContainer,
-    secondary = PeacockTeal,
-    onSecondary = Color(0xFFF3FBFA),
-    secondaryContainer = PeacockContainer,
-    onSecondaryContainer = OnPeacockContainer,
-    tertiary = AntiqueGold,
-    onTertiary = Color(0xFFFFFCF5),
-    tertiaryContainer = AntiqueGoldSoft,
-    onTertiaryContainer = OnAntiqueGoldContainer,
-    background = ParchmentLight,
-    onBackground = DeepEspresso,
-    surface = ParchmentLight,
-    onSurface = DeepEspresso,
-    surfaceVariant = ParchmentSurface,
-    onSurfaceVariant = MutedUmber,
-    surfaceContainerLowest = ParchmentCard,
-    surfaceContainerLow = Color(0xFFF8EFE0),
-    surfaceContainer = ParchmentSurface,
-    surfaceContainerHigh = ParchmentSurfaceHigh,
-    surfaceContainerHighest = Color(0xFFE5D4B2),
-    outline = HairlineWarm,
-    outlineVariant = Color(0xFFE7DAC2),
-    error = Color(0xFFA62B20),
+private val KidsLightScheme = lightColorScheme(
+    primary = MangoPrimary,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = MangoContainer,
+    onPrimaryContainer = OnMangoContainer,
+    secondary = ParrotGreen,
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = ParrotContainer,
+    onSecondaryContainer = OnParrotContainer,
+    tertiary = SunshineGold,
+    onTertiary = Color(0xFF3E2600),
+    tertiaryContainer = SunshineSoft,
+    onTertiaryContainer = OnSunshineContainer,
+    background = SkyCreamBg,
+    onBackground = ChocoInk,
+    surface = SkyCreamBg,
+    onSurface = ChocoInk,
+    surfaceVariant = HoneySurface,
+    onSurfaceVariant = CocoaMuted,
+    surfaceContainerLowest = PurePaperCard,
+    surfaceContainerLow = Color(0xFFFFF5E2),
+    surfaceContainer = HoneySurface,
+    surfaceContainerHigh = ButterSurfaceHigh,
+    surfaceContainerHighest = Color(0xFFFFDFA0),
+    outline = WarmBorder,
+    outlineVariant = Color(0xFFF5E5CC),
+    error = Color(0xFFD63B2F),
     onError = Color(0xFFFFFFFF)
 )
 
-private val DarkManuscriptScheme = darkColorScheme(
+private val KidsNightScheme = darkColorScheme(
     primary = NightPrimary,
-    onPrimary = Color(0xFF3E1907),
+    onPrimary = Color(0xFF421F06),
     primaryContainer = NightPrimaryContainer,
-    onPrimaryContainer = Color(0xFFFFDCC4),
+    onPrimaryContainer = Color(0xFFFFDFC0),
     secondary = NightSecondary,
-    onSecondary = Color(0xFF062C29),
+    onSecondary = Color(0xFF062E1B),
     secondaryContainer = NightSecondaryContainer,
-    onSecondaryContainer = Color(0xFFC5ECE8),
+    onSecondaryContainer = Color(0xFFC4F5DD),
     tertiary = NightGold,
-    onTertiary = Color(0xFF382604),
+    onTertiary = Color(0xFF3D2D00),
     tertiaryContainer = NightGoldContainer,
-    onTertiaryContainer = Color(0xFFFCE2A7),
+    onTertiaryContainer = Color(0xFFFFECAA),
     background = NightBackground,
     onBackground = NightInk,
     surface = NightBackground,
     onSurface = NightInk,
     surfaceVariant = NightSurface,
     onSurfaceVariant = NightMuted,
-    surfaceContainerLowest = Color(0xFF130E0B),
+    surfaceContainerLowest = Color(0xFF161322),
     surfaceContainerLow = NightSurface,
     surfaceContainer = NightCard,
     surfaceContainerHigh = NightSurfaceHigh,
-    surfaceContainerHighest = Color(0xFF362B21),
+    surfaceContainerHighest = Color(0xFF3E385B),
     outline = NightOutline,
-    outlineVariant = Color(0xFF33281F),
-    error = Color(0xFFF28B82),
-    onError = Color(0xFF420E0A)
+    outlineVariant = Color(0xFF35304F),
+    error = Color(0xFFFF8F85),
+    onError = Color(0xFF420D08)
 )
 
 val AppShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(34.dp)
 )
 
 @Composable
@@ -82,7 +82,7 @@ fun PanchatantraTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkManuscriptScheme else LightManuscriptScheme
+    val colorScheme = if (darkTheme) KidsNightScheme else KidsLightScheme
 
     MaterialTheme(
         colorScheme = colorScheme,

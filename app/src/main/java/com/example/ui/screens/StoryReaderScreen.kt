@@ -2,6 +2,8 @@ package com.example.ui.screens
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.WindowManager
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,17 +42,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,9 +93,14 @@ import com.example.data.ReaderSettings
 import com.example.data.ReaderThemeMode
 import com.example.data.StoryEntity
 import com.example.ui.components.OrnamentalDivider
+import com.example.ui.components.StorybookArt
 import com.example.ui.components.tantraAccent
+import com.example.ui.components.tantraEmoji
+import com.example.ui.components.tantraFriendlyName
+import com.example.ui.components.tantraIllustrationRes
 import com.example.ui.theme.DevanagariSansFamily
 import com.example.ui.theme.DevanagariSerifFamily
+import com.example.ui.theme.KidsRoundedFamily
 import com.example.ui.theme.ReaderNightBg
 import com.example.ui.theme.ReaderNightInk
 import com.example.ui.theme.ReaderNightMoralBg
@@ -120,21 +127,21 @@ private data class ReaderPalette(
 private fun paletteFor(mode: ReaderThemeMode): ReaderPalette = when (mode) {
     ReaderThemeMode.PAPER -> ReaderPalette(
         background = ReaderPaperBg,
-        surfaceBar = Color(0xFFF5ECD8),
+        surfaceBar = Color(0xFFFFF3DC),
         ink = ReaderPaperInk,
         muted = ReaderPaperMuted,
         moralBg = ReaderPaperMoralBg
     )
     ReaderThemeMode.SEPIA -> ReaderPalette(
         background = ReaderSepiaBg,
-        surfaceBar = Color(0xFFE4D3B5),
+        surfaceBar = Color(0xFFEBD7B5),
         ink = ReaderSepiaInk,
         muted = ReaderSepiaMuted,
         moralBg = ReaderSepiaMoralBg
     )
     ReaderThemeMode.NIGHT -> ReaderPalette(
         background = ReaderNightBg,
-        surfaceBar = Color(0xFF231C17),
+        surfaceBar = Color(0xFF28233C),
         ink = ReaderNightInk,
         muted = ReaderNightMuted,
         moralBg = ReaderNightMoralBg
@@ -183,7 +190,6 @@ fun StoryReaderScreen(
         }
     }
 
-    // Keep screen awake inside reader when enabled
     DisposableEffect(settings.keepScreenAwake) {
         val window = (context as? Activity)?.window
         if (settings.keepScreenAwake) {
@@ -194,7 +200,6 @@ fun StoryReaderScreen(
         }
     }
 
-    // TextToSpeech for Hindi audio storytelling
     var ttsReady by remember { mutableStateOf(false) }
     var isSpeaking by remember { mutableStateOf(false) }
     val tts = remember(context) {
@@ -203,14 +208,14 @@ fun StoryReaderScreen(
             if (status == TextToSpeech.SUCCESS) {
                 val res = instance?.setLanguage(Locale("hi", "IN"))
                 ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
-                instance?.setSpeechRate(0.92f)
+                instance?.setSpeechRate(0.88f) // Slightly gentler pace for a 6-year-old child
             }
         }
         instance
     }
 
     DisposableEffect(tts) {
-        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        val mainHandler = Handler(Looper.getMainLooper())
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 mainHandler.post { isSpeaking = true }
@@ -231,14 +236,12 @@ fun StoryReaderScreen(
         }
     }
 
-    // Stop speech when switching stories
     LaunchedEffect(story.id) {
         tts.stop()
         isSpeaking = false
         scrollState.scrollTo(0)
     }
 
-    // Debounced progress persistence
     LaunchedEffect(scrollState.value, story.id) {
         delay(350)
         onProgressChanged(scrollProgress)
@@ -255,7 +258,7 @@ fun StoryReaderScreen(
             putExtra(Intent.EXTRA_SUBJECT, story.title)
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
-        context.startActivity(Intent.createChooser(intent, "कहानी की सीख साझा करें"))
+        context.startActivity(Intent.createChooser(intent, "कहानी साझा करो"))
     }
 
     fun toggleSpeech() {
@@ -265,19 +268,18 @@ fun StoryReaderScreen(
             return
         }
         if (!ttsReady) {
-            onNotify("इस डिवाइस पर हिंदी ऑडियो वॉइस उपलब्ध नहीं है।")
+            onNotify("इस फ़ोन में हिंदी आवाज़ अभी उपलब्ध नहीं है।")
             return
         }
         val speechText = buildString {
-            append("कहानी ${story.code}, ${story.title}। ")
+            append("कहानी ${story.title}। ")
             story.paragraphs.forEach {
                 append(it)
                 append(" ")
             }
-            append("सीख। ")
+            append("आज की सीख। ")
             append(story.moral)
         }
-        // Keep chunk safely under TTS max utterance limit (4000 chars)
         val trimmed = speechText.take(3900)
         isSpeaking = true
         tts.speak(trimmed, TextToSpeech.QUEUE_FLUSH, null, "story_${story.id}")
@@ -288,7 +290,6 @@ fun StoryReaderScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        // Main scrollable reading canvas
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -297,82 +298,117 @@ fun StoryReaderScreen(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
                 ) { chromeVisible = !chromeVisible }
-                .padding(horizontal = 22.dp)
+                .padding(horizontal = 20.dp)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .windowInsetsPadding(WindowInsets.navigationBars),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(74.dp))
+            Spacer(modifier = Modifier.height(72.dp))
 
             Column(
                 modifier = Modifier
                     .widthIn(max = 680.dp)
                     .fillMaxWidth()
             ) {
-                // Tantra Breadcrumb Chip
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                // Big Adorable Storybook Illustration Banner at top of EVERY story!
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(4f / 3f)
+                        .clip(RoundedCornerShape(28.dp))
+                        .border(3.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(28.dp))
                 ) {
+                    StorybookArt(
+                        drawableRes = tantraIllustrationRes(story.tantraNumber),
+                        contentDescription = story.title,
+                        modifier = Modifier.fillMaxSize()
+                    )
                     Box(
                         modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(12.dp)
                             .clip(CircleShape)
-                            .background(accent.copy(alpha = if (settings.themeMode == ReaderThemeMode.NIGHT) 0.25f else 0.14f))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .background(accent)
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
                     ) {
                         Text(
-                            text = "तंत्र ${story.tantraNumber} • $tantraTitle",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFF3C38E) else accent
+                            text = "${tantraEmoji(story.tantraNumber)} ${tantraFriendlyName(story.tantraNumber)}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White
                         )
                     }
-                    if (story.isSavedOffline) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    if (story.isRead) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(12.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFFFD54F))
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.CloudDone,
-                                contentDescription = "ऑफ़लाइन सहेजी गई",
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(14.dp)
-                            )
                             Text(
-                                text = "ऑफ़लाइन",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.muted
+                                text = "⭐ स्टार मिला!",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF5D3A00)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "कहानी ${story.code}: ${story.title}",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontFamily = DevanagariSerifFamily,
-                        fontSize = (settings.fontSizeSp + 7f).sp,
-                        lineHeight = ((settings.fontSizeSp + 7f) * 1.38f).sp
+                    text = story.title,
+                    style = MaterialTheme.typography.displayMedium.copy(
+                        fontFamily = KidsRoundedFamily,
+                        fontSize = (settings.fontSizeSp + 8f).sp,
+                        lineHeight = ((settings.fontSizeSp + 8f) * 1.32f).sp
                     ),
                     color = palette.ink
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "पठन समय: लगभग ${story.estimatedMinutes} मिनट • ${story.wordCount} शब्द",
+                    text = "कहानी ${story.code} • लगभग ${story.estimatedMinutes} मिनट",
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.muted
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Big Friendly "Listen to Story!" Hero Button for 6-year-olds
+                Button(
+                    onClick = ::toggleSpeech,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isSpeaking) Color(0xFFD63B2F) else accent,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(18.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("reader_hero_listen_button")
+                ) {
+                    Icon(
+                        imageVector = if (isSpeaking) Icons.Filled.Stop else Icons.Outlined.RecordVoiceOver,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (isSpeaking) "आवाज़ बंद करो ⏹️" else "कहानी सुनो! 🔊",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
                 OrnamentalDivider(
-                    color = (if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFE4B963) else accent).copy(alpha = 0.55f)
+                    color = (if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFFFD966) else accent).copy(alpha = 0.6f)
                 )
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Story Paragraphs
+                // Easy-to-read story paragraphs
                 story.paragraphs.forEachIndexed { index, paragraph ->
                     Text(
                         text = paragraph,
@@ -386,69 +422,55 @@ fun StoryReaderScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (index < story.paragraphs.lastIndex) {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(18.dp))
                     }
                 }
 
-                Spacer(modifier = Modifier.height(26.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
-                // Ornate Moral ("सीख") Callout Box matching the original PDF
+                // Cheerful Golden Moral Box
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = palette.moralBg,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .border(
+                            2.5.dp,
+                            (if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFFFD966) else Color(0xFFF5B700)).copy(alpha = 0.55f),
+                            RoundedCornerShape(24.dp)
+                        )
                         .testTag("reader_moral_box")
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.Top
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .width(4.dp)
-                                .height(56.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(
-                                    if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFE4B963) else accent
-                                )
+                        Text(
+                            text = "💡 इस कहानी की सीख",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = KidsRoundedFamily,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFFFE082) else accent
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Lightbulb,
-                                    contentDescription = null,
-                                    tint = if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFE4B963) else MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = "सीख",
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFF6D993) else accent
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = story.moral,
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontFamily = DevanagariSerifFamily,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = settings.fontSizeSp.sp,
-                                    lineHeight = (settings.fontSizeSp * 1.55f).sp
-                                ),
-                                color = palette.ink
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "“${story.moral}”",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = KidsRoundedFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = (settings.fontSizeSp + 1f).sp,
+                                lineHeight = (settings.fontSizeSp * 1.55f).sp
+                            ),
+                            color = palette.ink,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(22.dp))
 
-                // Mark Read & Share Buttons
+                // Big "I Finished Reading! Earn Star!" Reward Button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -456,50 +478,53 @@ fun StoryReaderScreen(
                     Button(
                         onClick = onToggleRead,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (story.isRead) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+                            containerColor = if (story.isRead) Color(0xFF1E9B63) else Color(0xFFF5A300),
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("reader_mark_read_button")
                     ) {
                         Icon(
-                            imageVector = if (story.isRead) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
+                            imageVector = if (story.isRead) Icons.Filled.Star else Icons.Outlined.StarOutline,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (story.isRead) "पढ़ी गई ✓" else "पूरी पढ़ी चिह्नित करें", maxLines = 1)
+                        Text(
+                            text = if (story.isRead) "वाह! स्टार मिला ⭐" else "मैंने पढ़ लिया! ⭐",
+                            maxLines = 1
+                        )
                     }
 
                     OutlinedButton(
                         onClick = ::shareStory,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = PaddingValues(vertical = 14.dp, horizontal = 14.dp),
                         modifier = Modifier.testTag("reader_share_button")
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Share,
-                            contentDescription = "साझा करें",
+                            contentDescription = "बाँटो",
                             tint = palette.ink,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("साझा करें", color = palette.ink)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // Prev / Next Story Navigation Cards
+                // Chunky Storybook Prev / Next Buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (previousStory != null) {
-                        ChapterNavCard(
-                            label = "पिछली कहानी",
-                            title = "${previousStory.code} ${previousStory.title}",
+                        KidChapterNavCard(
+                            label = "पिछली",
+                            title = previousStory.title,
                             isNext = false,
                             palette = palette,
                             onClick = { onNavigateToStory(previousStory.id) },
@@ -512,9 +537,9 @@ fun StoryReaderScreen(
                     }
 
                     if (nextStory != null) {
-                        ChapterNavCard(
+                        KidChapterNavCard(
                             label = "अगली कहानी",
-                            title = "${nextStory.code} ${nextStory.title}",
+                            title = nextStory.title,
                             isNext = true,
                             palette = palette,
                             onClick = { onNavigateToStory(nextStory.id) },
@@ -527,11 +552,11 @@ fun StoryReaderScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(92.dp))
+                Spacer(modifier = Modifier.height(94.dp))
             }
         }
 
-        // Top Bar + Reading Progress Indicator
+        // Top Bar
         AnimatedVisibility(
             visible = chromeVisible,
             enter = slideInVertically { -it } + fadeIn(),
@@ -540,14 +565,14 @@ fun StoryReaderScreen(
         ) {
             Surface(
                 color = palette.surfaceBar.copy(alpha = 0.96f),
-                shadowElevation = 2.dp,
+                shadowElevation = 3.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp)
+                            .height(58.dp)
                             .padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -570,7 +595,7 @@ fun StoryReaderScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "कहानी ${story.code} • ${(scrollProgress * 100).toInt()}% पढ़ी",
+                                text = "${tantraEmoji(story.tantraNumber)} कहानी ${story.code} • ${(scrollProgress * 100).toInt()}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.muted
                             )
@@ -581,7 +606,7 @@ fun StoryReaderScreen(
                         ) {
                             Icon(
                                 imageVector = if (story.isSavedOffline) Icons.Filled.CloudDone else Icons.Outlined.CloudDownload,
-                                contentDescription = if (story.isSavedOffline) "ऑफ़लाइन सहेजी गई" else "ऑफ़लाइन सहेजें",
+                                contentDescription = "बस्ते में रखो",
                                 tint = if (story.isSavedOffline) MaterialTheme.colorScheme.secondary else palette.ink
                             )
                         }
@@ -590,9 +615,9 @@ fun StoryReaderScreen(
                             modifier = Modifier.testTag("reader_bookmark_button")
                         ) {
                             Icon(
-                                imageVector = if (story.isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                                contentDescription = if (story.isBookmarked) "बुकमार्क हटाएँ" else "बुकमार्क करें",
-                                tint = if (story.isBookmarked) MaterialTheme.colorScheme.tertiary else palette.ink
+                                imageVector = if (story.isBookmarked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                contentDescription = "पसंद करो",
+                                tint = if (story.isBookmarked) Color(0xFFE53955) else palette.ink
                             )
                         }
                     }
@@ -600,15 +625,15 @@ fun StoryReaderScreen(
                         progress = { scrollProgress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(2.5.dp),
-                        color = if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFE4B963) else accent,
+                            .height(4.dp),
+                        color = if (settings.themeMode == ReaderThemeMode.NIGHT) Color(0xFFFFD966) else accent,
                         trackColor = palette.muted.copy(alpha = 0.2f)
                     )
                 }
             }
         }
 
-        // Bottom Reader Controls Bar (Audio Read-Aloud, Typography Aa, Prev/Next)
+        // Bottom Controls Bar
         AnimatedVisibility(
             visible = chromeVisible,
             enter = slideInVertically { it } + fadeIn(),
@@ -634,7 +659,7 @@ fun StoryReaderScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "पिछली कहानी",
+                            contentDescription = "पिछली",
                             tint = if (previousStory != null) palette.ink else palette.muted.copy(alpha = 0.35f)
                         )
                     }
@@ -645,8 +670,8 @@ fun StoryReaderScreen(
                     ) {
                         Icon(
                             imageVector = if (isSpeaking) Icons.Filled.Stop else Icons.Outlined.RecordVoiceOver,
-                            contentDescription = if (isSpeaking) "ऑडियो रोकें" else "सुनें",
-                            tint = if (isSpeaking) MaterialTheme.colorScheme.primary else palette.ink
+                            contentDescription = "सुनो",
+                            tint = if (isSpeaking) Color(0xFFD63B2F) else accent
                         )
                     }
 
@@ -656,17 +681,15 @@ fun StoryReaderScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.TextFields,
-                            contentDescription = "फ़ॉन्ट एवं थीम",
+                            contentDescription = "अक्षर व रंग",
                             tint = palette.ink
                         )
                     }
 
-                    IconButton(
-                        onClick = ::shareStory
-                    ) {
+                    IconButton(onClick = ::shareStory) {
                         Icon(
                             imageVector = Icons.Outlined.Share,
-                            contentDescription = "साझा करें",
+                            contentDescription = "बाँटो",
                             tint = palette.ink
                         )
                     }
@@ -677,7 +700,7 @@ fun StoryReaderScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "अगली कहानी",
+                            contentDescription = "अगली",
                             tint = if (nextStory != null) palette.ink else palette.muted.copy(alpha = 0.35f)
                         )
                     }
@@ -685,7 +708,6 @@ fun StoryReaderScreen(
             }
         }
 
-        // Typography & Theme Settings Bottom Sheet
         if (showSettingsSheet) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
@@ -701,18 +723,13 @@ fun StoryReaderScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = "पठन सुविधाएँ (थीम व अक्षर)",
+                        text = "🎨 अक्षर और रंग बदलो",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    // Reader Theme Picker
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "पृष्ठ थीम",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Text("पन्ने का रंग", style = MaterialTheme.typography.labelLarge)
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             ReaderThemeMode.entries.forEachIndexed { idx, mode ->
                                 SegmentedButton(
@@ -730,13 +747,8 @@ fun StoryReaderScreen(
                         }
                     }
 
-                    // Font Style Picker
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "फ़ॉन्ट शैली",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Text("अक्षर की बनावट", style = MaterialTheme.typography.labelLarge)
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             ReaderFontStyle.entries.forEachIndexed { idx, style ->
                                 SegmentedButton(
@@ -753,13 +765,12 @@ fun StoryReaderScreen(
                         }
                     }
 
-                    // Font Size Slider
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("अक्षर का आकार", style = MaterialTheme.typography.labelLarge)
+                            Text("अक्षर कितने बड़े हों?", style = MaterialTheme.typography.labelLarge)
                             Text("${settings.fontSizeSp.toInt()} sp", style = MaterialTheme.typography.labelMedium)
                         }
                         Slider(
@@ -771,13 +782,12 @@ fun StoryReaderScreen(
                         )
                     }
 
-                    // Line Spacing Slider
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("पंक्तियों के बीच दूरी", style = MaterialTheme.typography.labelLarge)
+                            Text("लाइनों में जगह", style = MaterialTheme.typography.labelLarge)
                             Text(String.format(Locale.US, "%.1fx", settings.lineHeightMultiplier), style = MaterialTheme.typography.labelMedium)
                         }
                         Slider(
@@ -787,16 +797,15 @@ fun StoryReaderScreen(
                         )
                     }
 
-                    // Keep Screen Awake Toggle
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("स्क्रीन चालू रखें", style = MaterialTheme.typography.titleSmall)
+                            Text("स्क्रीन जली रहे", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "पढ़ते समय स्क्रीन स्वतः बंद न हो",
+                                "पढ़ते समय फ़ोन बंद न हो",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -815,7 +824,7 @@ fun StoryReaderScreen(
 }
 
 @Composable
-private fun ChapterNavCard(
+private fun KidChapterNavCard(
     label: String,
     title: String,
     isNext: Boolean,
@@ -825,15 +834,15 @@ private fun ChapterNavCard(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         color = palette.moralBg
     ) {
         Column(
             modifier = Modifier
-                .border(1.dp, palette.muted.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
-                .padding(PaddingValues(horizontal = 12.dp, vertical = 10.dp)),
+                .border(1.5.dp, palette.muted.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
+                .padding(PaddingValues(horizontal = 14.dp, vertical = 12.dp)),
             horizontalAlignment = if (isNext) Alignment.End else Alignment.Start
         ) {
             Text(

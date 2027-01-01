@@ -199,9 +199,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.toggleBookmark(story.id, story.isBookmarked)
             _snackbar.value = if (!story.isBookmarked) {
-                "\"${story.title}\" बुकमार्क में जोड़ी गई"
+                "❤️ \"${story.title}\" पसंद में जुड़ गई!"
             } else {
-                "बुकमार्क हटाया गया"
+                "पसंद से हटा दी गई"
             }
         }
     }
@@ -210,9 +210,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.toggleRead(story.id, story.isRead)
             _snackbar.value = if (!story.isRead) {
-                "कहानी 'पढ़ी गई' के रूप में चिह्नित"
+                "वाह! तुम्हें 1 चमकता स्टार ⭐ मिला!"
             } else {
-                "कहानी 'अपठित' के रूप में चिह्नित"
+                "स्टार हटाया गया"
             }
         }
     }
@@ -222,9 +222,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val saving = !story.isSavedOffline
             repository.setStoryOffline(story.id, saving)
             _snackbar.value = if (saving) {
-                "\"${story.title}\" ऑफ़लाइन सहेजी गई"
+                "🎒 \"${story.title}\" बस्ते में रख ली गई!"
             } else {
-                "ऑफ़लाइन कॉपी हटाई गई"
+                "बस्ते से हटाई गई"
             }
         }
     }

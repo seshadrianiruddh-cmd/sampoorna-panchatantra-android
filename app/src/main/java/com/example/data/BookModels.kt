@@ -55,9 +55,9 @@ enum class ReaderFontStyle(val label: String) {
 }
 
 data class ReaderSettings(
-    val fontSizeSp: Float = 18f,
-    val lineHeightMultiplier: Float = 1.72f,
+    val fontSizeSp: Float = 20f,
+    val lineHeightMultiplier: Float = 1.78f,
     val themeMode: ReaderThemeMode = ReaderThemeMode.PAPER,
-    val fontStyle: ReaderFontStyle = ReaderFontStyle.SERIF,
+    val fontStyle: ReaderFontStyle = ReaderFontStyle.SANS,
     val keepScreenAwake: Boolean = true
 )

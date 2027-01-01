@@ -29,12 +29,12 @@ class ReaderPreferences(private val context: Context) {
         val themeName = prefs[Keys.THEME_MODE] ?: ReaderThemeMode.PAPER.name
         val styleName = prefs[Keys.FONT_STYLE] ?: ReaderFontStyle.SERIF.name
         ReaderSettings(
-            fontSizeSp = (prefs[Keys.FONT_SIZE] ?: 18f).coerceIn(14f, 28f),
-            lineHeightMultiplier = (prefs[Keys.LINE_HEIGHT] ?: 1.72f).coerceIn(1.4f, 2.2f),
+            fontSizeSp = (prefs[Keys.FONT_SIZE] ?: 20f).coerceIn(14f, 28f),
+            lineHeightMultiplier = (prefs[Keys.LINE_HEIGHT] ?: 1.78f).coerceIn(1.4f, 2.2f),
             themeMode = runCatching { ReaderThemeMode.valueOf(themeName) }
                 .getOrDefault(ReaderThemeMode.PAPER),
             fontStyle = runCatching { ReaderFontStyle.valueOf(styleName) }
-                .getOrDefault(ReaderFontStyle.SERIF),
+                .getOrDefault(ReaderFontStyle.SANS),
             keepScreenAwake = prefs[Keys.KEEP_AWAKE] ?: true
         )
     }
