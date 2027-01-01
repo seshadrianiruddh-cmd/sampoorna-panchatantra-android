@@ -11,7 +11,7 @@
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20M3-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Offline](https://img.shields.io/badge/Reading-100%25%20Offline-1F5F5B)](#offline-reading)
 [![Min SDK](https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0+)-8C3B1A)](https://developer.android.com/)
-[![Version](https://img.shields.io/badge/Version-1.0-B87F1E)](#download-apk)
+[![Version](https://img.shields.io/badge/Version-2.0-B87F1E)](#download-apk)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 **सम्पूर्ण पंचतंत्र** एक सुंदर, हल्का और पूरी तरह से **ऑफ़लाइन हिंदी ई-बुक रीडर ऐप** है, जिसे Kotlin और Jetpack Compose (Material 3) से बनाया गया है। इसमें महान विद्वान **पंडित विष्णु शर्मा** द्वारा रचित पंचतंत्र की सभी **5 तंत्रों की 67 संपूर्ण कहानियाँ**, **भूमिका एवं कथामुख**, **समर्पण**, **प्रमुख जीवन-सूत्र (परिशिष्ट)** और **रचयिता परिचय** शामिल हैं।
 
-डिज़ाइन को पारंपरिक भारतीय पांडुलिपि (warm parchment, sienna terracotta, peacock teal, antique gold) की अनुभूति देने के लिए तैयार किया गया है, और स्पष्ट देवनागरी पठन के लिए **Noto Serif Devanagari** व **Noto Sans Devanagari** फ़ॉन्ट्स ऐप में ही बंडल किए गए हैं।
+डिज़ाइन को **6 साल के बच्चों के लिए** रंगीन, गोल-गोल फ़ॉन्ट और सुंदर **वॉटरकलर चित्रों (Illustrations)** के साथ तैयार किया गया है, और स्पष्ट देवनागरी पठन के लिए **Baloo 2**, **Noto Serif Devanagari** व **Noto Sans Devanagari** फ़ॉन्ट्स ऐप में ही बंडल किए गए हैं।
 
 ---
 
@@ -39,6 +39,7 @@
 - **खोज एवं फ़िल्टर** — कहानी के शीर्षक, संख्या (जैसे `1.9`), सीख (Moral) या अंश से तुरंत खोजें और तंत्र के अनुसार फ़िल्टर करें।
 - **बुकमार्क एवं प्रगति ट्रैकिंग** — पसंदीदा कहानियाँ बुकमार्क करें, पढ़ी हुई कहानियाँ चिह्नित करें और होम स्क्रीन से *"पढ़ना जारी रखें"* से ठीक वहीं लौटें।
 - **सीख साझा करें** — प्रत्येक कहानी के अंत में सुंदर **सीख (Moral)** बॉक्स और WhatsApp/अन्य ऐप्स पर साझा करने की सुविधा।
+- **बच्चों के अनुकूल चित्रित इंटरफ़ेस (Kids UI & Illustrations)** — पाँचों तंत्रों के लिए अलग-अलग वॉटरकलर पशु-पक्षी चित्र, *"मेरा कहानियों का बस्ता"*, *"मैंने पढ़ लिया! ⭐"* स्टार रिवॉर्ड्स और गोल-मटोल `Baloo 2` फ़ॉन्ट।
 - **कवर फ़्लिप व्यूअर** — पुस्तक परिचय टैब में मुख्य आवरण (Front Cover) और अंतिम आवरण (Back Cover) दोनों देखें।
 - **एडाप्टिव लेआउट** — फ़ोन (Bottom NavigationBar) और टैबलेट/फोल्डेबल (NavigationRail) दोनों पर सहज अनुभव।
 
@@ -67,7 +68,8 @@
 - **Preferences:** Jetpack DataStore (`Preferences`) for theme, font size, font style, line height, and keep-awake setting
 - **Navigation:** Navigation Compose
 - **Audio:** Android `TextToSpeech` (`hi-IN` locale)
-- **Typography:** Locally bundled `Noto Serif Devanagari` & `Noto Sans Devanagari`
+- **Typography:** Locally bundled `Baloo 2`, `Noto Serif Devanagari` & `Noto Sans Devanagari`
+- **Image Loading:** Coil Compose (local bundled drawable illustrations)
 - **Minimum SDK:** API 24 (Android 7.0) | **Target SDK:** API 37
 
 ---
@@ -84,8 +86,8 @@
 
 नवीनतम बिल्ड आप [GitHub Releases](../../releases) से डाउनलोड कर सकते हैं या रिपॉज़िटरी में मौजूद फ़ाइल का उपयोग कर सकते हैं:
 
-- **फ़ाइल नाम:** `Sampoorna-Panchatantra-v1.0.apk`
-- **संस्करण:** `v1.0` (`versionCode: 1`)
+- **फ़ाइल नाम:** `Sampoorna-Panchatantra-v2.0.apk`
+- **संस्करण:** `v2.0` (`versionCode: 2`)
 
 ---
 
